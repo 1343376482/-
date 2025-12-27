@@ -1,0 +1,176 @@
+/* 留言样式 */
+.comments-section {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.comment-form {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.comment-content-input {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.1);
+    color: #fff;
+    resize: vertical;
+    margin-bottom: 10px;
+}
+
+.submit-comment {
+    background: #e65100;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.submit-comment:hover {
+    background: #f57c00;
+}
+
+.comment {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #aaa;
+}
+
+.author {
+    font-weight: bold;
+    color: #e65100;
+}
+
+.timestamp {
+    font-size: 0.9em;
+}
+
+.comment-content {
+    color: #fff;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.comment-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.like-button,
+.reply-button {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #fff;
+    transition: all 0.3s ease;
+}
+
+.like-button:hover,
+.reply-button:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.like-button.liked {
+    background: #e65100;
+    border-color: #e65100;
+}
+
+.replies {
+    margin-left: 30px;
+    margin-top: 15px;
+    padding-left: 15px;
+    border-left: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.reply-form {
+    margin-top: 15px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+}
+
+.reply-content {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.2);
+    color: #fff;
+    margin-bottom: 10px;
+    resize: vertical;
+}
+
+.submit-reply {
+    background: #e65100;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.submit-reply:hover {
+    background: #f57c00;
+}
+
+/* 忍者主题元素 */
+.ninja-scroll {
+    position: relative;
+    overflow: hidden;
+}
+
+.ninja-scroll::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 165, 0, 0.5), transparent);
+    transform: translateX(-100%);
+    animation: scrollLight 2s linear infinite;
+}
+
+@keyframes scrollLight {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .comments-section {
+        padding: 10px;
+    }
+
+    .replies {
+        margin-left: 15px;
+        padding-left: 10px;
+    }
+
+    .comment-actions {
+        flex-wrap: wrap;
+    }
+} 

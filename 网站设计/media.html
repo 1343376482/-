@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>影像术 - 蒋俊豪的个人网站</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <style>
+        /* 图片预览模态框样式 */
+        .preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+        }
+
+        .preview-content {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .preview-content img,
+        .preview-content video {
+            max-width: 90%;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .close-preview {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 10000;
+        }
+
+        .preview-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 添加淡入淡出动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        .preview-modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .preview-modal.hide {
+            animation: fadeOut 0.3s ease-out;
+        }
+
+        /* 预览时保持页面可滚动但不影响预览 */
+        body.preview-active {
+            overflow: auto;
+        }
+
+        .preview-modal.show ~ .page-container {
+            pointer-events: none;
+        }
+
+        /* 媒体网格样式（修复空间利用率） */
+        .media-grid {
+            display: grid;
+            /* 最小列宽设为200px（更灵活），自动填充剩余空间 */
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px; /* 缩小间距，提升密度 */
+            padding: 15px;
+            width: 100%; /* 确保占满容器宽度 */
+            box-sizing: border-box;
+        }
+
+        /* 修改媒体项样式（优化内容密度） */
+        .media-item {
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* 图片自适应容器 */
+        .media-item img {
+            width: 100%;
+            height: 200px; /* 固定图片高度，避免参差不齐 */
+            object-fit: cover; /* 裁剪图片，保持比例 */
+            border-radius: 4px;
+        }
+
+        .media-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .media-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px; /* 缩小内部间距 */
+            padding: 0 4px;
+        }
+
+        /* 标题和描述缩小字体，提升密度 */
+        .media-info h3 {
+            font-size: 16px;
+            margin: 0;
+        }
+        .media-info p {
+            font-size: 12px;
+            color: #ccc;
+            margin: 0;
+        }
+
+        .media-buttons {
+            display: flex;
+            gap: 6px;
+        }
+
+        /* 统一所有按钮样式（缩小按钮） */
+        .media-btn {
+            flex: 1;
+            padding: 6px 0; /* 缩小按钮内边距 */
+            border-radius: 3px;
+            cursor: pointer;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            transition: background 0.3s;
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .media-btn:hover {
+            background: var(--accent-color);
+        }
+
+        .media-buttons {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        /* 搜索框样式优化 */
+        .search-box {
+            display: flex;
+            gap: 10px;
+            padding: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        #mediaSearch {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            min-width: 200px;
+            font-size: 14px;
+        }
+
+        #mediaType {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        #searchButton {
+            padding: 8px 20px;
+            border-radius: 5px;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        #searchButton:hover {
+            background: var(--accent-color);
+        }
+    </style>
+</head>
+<body class="media-page">
+    <div class="background-overlay"></div>
+    <div class="page-container">
+        <nav class="ninja-nav">
+            <a href="index.html" class="back-link">返回主页</a>
+            <h1>影像术</h1>
+        </nav>
+
+        <main class="content-area">
+            <div class="ninja-card">
+                <div class="search-box">
+                    <input type="text" id="mediaSearch" placeholder="搜索影像..." autocomplete="off">
+                    <select id="mediaType">
+                        <option value="all">全部</option>
+                        <option value="image">图片</option>
+                        <option value="video">视频</option>
+                    </select>
+                    <button type="button" id="searchButton">搜索</button>
+                </div>
+            </div>
+
+            <!-- 修复：只保留一个media-grid容器 -->
+            <div id="mediaGrid" class="media-grid">
+                <div class="media-item">
+                    <img src="images/photography/ketang1.jpg" alt="课堂游戏">
+                    <div class="media-info">
+                        <h3>课堂</h3>
+                        <p>2025年课堂 | 课堂游戏</p>
+                        <div class="media-buttons">
+                            <button class="media-btn" onclick="previewMedia('images/photography/ketang1.jpg', 'image')">查看</button>
+                            <button class="media-btn" onclick="downloadMedia('images/photography/ketang1.jpg', '课堂.jpg')">下载</button>
+                            <button class="media-btn" onclick="shareMedia('images/photography/ketang1.jpg')">分享</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="media-item">
+                    <img src="images/photography/meishi1.jpg" alt="重庆小面">
+                    <div class="media-info">
+                        <h3>美食</h3>
+                        <p>重庆美食 | 重庆小面</p>
+                        <div class="media-buttons">
+                            <button class="media-btn" onclick="previewMedia('images/photography/meishi1.jpg', 'image')">查看</button>
+                            <button class="media-btn" onclick="downloadMedia('images/photography/meishi1.jpg', '美食.jpg')">下载</button>
+                            <button class="media-btn" onclick="shareMedia('images/photography/meishi1.jpg')">分享</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="media-item">
+                    <img src="images/photography/meishi2.jpg" alt="重庆小面">
+                    <div class="media-info">
+                        <h3>美食</h3>
+                        <p>重庆美食 | 重庆小面</p>
+                        <div class="media-buttons">
+                            <button class="media-btn" onclick="previewMedia('images/photography/meishi2.jpg', 'image')">查看</button>
+                            <button class="media-btn" onclick="downloadMedia('images/photography/meishi2.jpg', '美食.jpg')">下载</button>
+                            <button class="media-btn" onclick="shareMedia('images/photography/meishi2.jpg')">分享</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="media-item">
+                    <img src="images/photography/meishi3.jpg" alt="重庆火锅">
+                    <div class="media-info">
+                        <h3>美食</h3>
+                        <p>重庆美食 | 重庆火锅</p>
+                        <div class="media-buttons">
+                            <button class="media-btn" onclick="previewMedia('images/photography/meishi3.jpg', 'image')">查看</button>
+                            <button class="media-btn" onclick="downloadMedia('images/photography/meishi3.jpg', '美食.jpg')">下载</button>
+                            <button class="media-btn" onclick="shareMedia('images/photography/meishi3.jpg')">分享</button>
+                        </div>
+                    </div>
+                </div>
+                  <div class="media-item">
+                    <img src="images/photography/maomi.jpg" alt="校园猫咪">
+                    <div class="media-info">
+                        <h3>猫咪</h3>
+                        <p>校园胖猫 | 胖猫</p>
+                        <div class="media-buttons">
+                            <button class="media-btn" onclick="previewMedia('images/photography/maomi.jpg', 'image')">查看</button>
+                            <button class="media-btn" onclick="downloadMedia('images/photography/maomi.jpg', '猫咪.jpg')">下载</button>
+                            <button class="media-btn" onclick="shareMedia('images/photography/maomi.jpg')">分享</button>
+                        </div>
+                    </div>
+                </div>
+                     
+                 <div class="media-item">
+                    <img src="images/photography/xiaoyuan.jpg" alt="校园">
+                 <div class="media-info">
+                        <h3>校园</h3>
+                        <p>校园照片 | </p>
+                        <div class="media-buttons">
+                            <button class="media-btn" onclick="previewMedia('images/photography/xiaoyuan.jpg', 'image')">查看</button>
+                            <button class="media-btn" onclick="downloadMedia('images/photography/xiaoyuan.jpg', '自拍.jpg')">下载</button>
+                            <button class="media-btn" onclick="shareMedia('images/photography/xiaoyuan.jpg')">分享</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 预览模态框 -->
+    <div class="preview-modal" id="previewModal">
+        <button class="close-preview" onclick="closePreview()">×</button>
+        <div class="preview-content" id="previewContent">
+            <!-- 预览内容将在这里动态插入 -->
+        </div>
+        <div class="preview-controls" id="previewControls">
+            <!-- 控制按钮将在这里动态插入 -->
+        </div>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script>
+        // 分享媒体
+        function shareMedia(url) {
+            if (navigator.share) {
+                navigator.share({
+                    title: '分享媒体',
+                    url: url
+                }).catch(console.error);
+            } else {
+                alert('复制链接：' + url);
+            }
+        }
+
+        // 预览媒体
+        let lastScrollPosition = 0;  // 添加全局变量存储滚动位置
+
+        function previewMedia(url, type) {
+            const modal = document.getElementById('previewModal');
+            const content = document.getElementById('previewContent');
+            const controls = document.getElementById('previewControls');
+
+            // 保存当前滚动位置
+            lastScrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+
+            // 强制禁止滚动
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+            document.body.style.position = 'fixed';
+            document.body.style.width = '100%';
+
+            content.innerHTML = '';
+            if (type === 'image') {
+                const img = document.createElement('img');
+                img.src = url;
+                content.appendChild(img);
+            } else if (type === 'video') {
+                const video = document.createElement('video');
+                video.src = url;
+                video.controls = true;
+                content.appendChild(video);
+            }
+
+            // 更新预览模态框按钮样式
+            controls.innerHTML = `
+                <button class="media-btn" onclick="downloadMedia('${url}', '${url.split('/').pop()}')">
+                    下载${type === 'image' ? '图片' : '视频'}
+                </button>
+                <button class="media-btn" onclick="shareMedia('${url}')">
+                    分享
+                </button>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        // 关闭预览
+        function closePreview() {
+            const modal = document.getElementById('previewModal');
+            const video = modal.querySelector('video');
+            
+            // 恢复滚动
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+            document.body.style.position = '';
+            document.body.style.width = '';
+
+            modal.style.display = 'none';
+            
+            if (video) {
+                video.pause();
+            }
+
+            // 恢复到之前的滚动位置
+            window.scrollTo(0, lastScrollPosition);
+        }
+
+        // 下载媒体
+        function downloadMedia(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // 点击模态框背景关闭
+        document.getElementById('previewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closePreview();
+            }
+        });
+
+        // ESC键关闭预览
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePreview();
+            }
+        });
+
+        // ========== 搜索和筛选功能 ==========
+        // 初始化：获取所有媒体项并存储原始数据
+        const mediaGrid = document.getElementById('mediaGrid');
+        const allMediaItems = Array.from(mediaGrid.querySelectorAll('.media-item'));
+
+        // 搜索筛选函数
+        function filterMedia() {
+            // 获取搜索关键词和类型筛选值
+            const searchKeyword = document.getElementById('mediaSearch').value.trim().toLowerCase();
+            const mediaType = document.getElementById('mediaType').value;
+
+            // 清空当前网格，准备重新渲染
+            mediaGrid.innerHTML = '';
+
+            // 筛选符合条件的媒体项
+            const filteredItems = allMediaItems.filter(item => {
+                // 1. 类型筛选
+                let typeMatch = true;
+                if (mediaType === 'image' && item.classList.contains('video-item')) {
+                    typeMatch = false;
+                } else if (mediaType === 'video' && !item.classList.contains('video-item')) {
+                    typeMatch = false;
+                }
+
+                // 2. 关键词筛选（匹配标题或描述）
+                const title = item.querySelector('h3').textContent.toLowerCase();
+                const desc = item.querySelector('p').textContent.toLowerCase();
+                const keywordMatch = searchKeyword === '' || title.includes(searchKeyword) || desc.includes(searchKeyword);
+
+                // 同时满足类型和关键词条件
+                return typeMatch && keywordMatch;
+            });
+
+            // 将筛选后的项添加回网格
+            filteredItems.forEach(item => {
+                mediaGrid.appendChild(item);
+            });
+
+            // 如果没有匹配结果，显示提示
+            if (filteredItems.length === 0) {
+                mediaGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">未找到匹配的媒体内容</div>';
+            }
+        }
+
+        // 绑定搜索事件
+        document.getElementById('searchButton').addEventListener('click', filterMedia);
+        // 支持回车键搜索
+        document.getElementById('mediaSearch').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                filterMedia();
+            }
+        });
+        // 类型选择器变化时触发筛选
+        document.getElementById('mediaType').addEventListener('change', filterMedia);
+    </script>
+</body>
+</html>

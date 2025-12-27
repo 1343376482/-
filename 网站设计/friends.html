@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>结盟村 - 蒋俊豪的个人网站</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <style>
+        .friend-card {
+            position: relative;
+            padding: 15px;
+            margin: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 0, 0, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .delete-btn:hover {
+            background: rgba(255, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body class="friends-page">
+    <div class="background-overlay"></div>
+    <div class="page-container">
+        <nav class="ninja-nav">
+            <a href="index.html" class="back-link">返回主页</a>
+            <h1>结盟村</h1>
+        </nav>
+
+        <main class="content-area">
+            <div class="ninja-card">
+                <h2>友好忍村</h2>
+                <p>这里展示了与我们建立友好关系的其他忍村</p>
+            </div>
+
+            <div class="friend-form">
+                <input type="text" id="friendName" placeholder="站点名称">
+                <input type="url" id="friendUrl" placeholder="站点网址（含 http/https）">
+                <button onclick="submitFriendLink()">提交</button>
+            </div>
+
+            <div class="friends-grid" id="friendsGrid">
+                <!-- 这里会插入友情链接卡片 -->
+            </div>
+        </main>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script>
+        // 从localStorage加载友情链接
+        function loadFriendLinks() {
+            const friendsGrid = document.getElementById('friendsGrid');
+            let friends = JSON.parse(localStorage.getItem('friendLinks') || '[]');
+            
+            // 如果没有友情链接，添加一些默认的
+            if (friends.length === 0) {
+                friends = [
+                    {
+                        name: "豆包AI",
+                        url: "https://www.doubao.com/"
+                    },
+                    {
+                        name: "DeepSeek",
+                        url: "https://deepseek.com/"
+                    },
+                    {
+                        name: "文心一言",
+                        url: "https://yiyan.baidu.com/"
+                    },
+                    {
+                        name: "通义千问",
+                        url: "https://qianwen.aliyun.com/"
+                    },
+                    {
+                        name: "讯飞星火",
+                        url: "https://xinghuo.xfyun.cn/"
+                    }
+                ];
+                localStorage.setItem('friendLinks', JSON.stringify(friends));
+            }
+            
+            friendsGrid.innerHTML = '';
+            friends.forEach((friend, index) => {
+                const card = document.createElement('div');
+                card.className = 'friend-card';
+                card.innerHTML = `
+                    <h3>${friend.name}</h3>
+                    <a href="${friend.url}" target="_blank">${friend.url}</a>
+                    <button class="delete-btn" onclick="deleteFriend(${index})">删除</button>
+                `;
+                friendsGrid.appendChild(card);
+            });
+        }
+
+        // 提交新的友情链接
+        function submitFriendLink() {
+            const nameInput = document.getElementById('friendName');
+            const urlInput = document.getElementById('friendUrl');
+            
+            if (!nameInput.value || !urlInput.value) {
+                alert('请填写完整的站点信息！');
+                return;
+            }
+
+            if (!urlInput.value.startsWith('http://') && !urlInput.value.startsWith('https://')) {
+                alert('请输入完整的网址，包含 http:// 或 https://');
+                return;
+            }
+
+            const friends = JSON.parse(localStorage.getItem('friendLinks') || '[]');
+            friends.push({
+                name: nameInput.value,
+                url: urlInput.value
+            });
+            
+            localStorage.setItem('friendLinks', JSON.stringify(friends));
+            nameInput.value = '';
+            urlInput.value = '';
+            loadFriendLinks();
+        }
+
+        // 删除友情链接
+        function deleteFriend(index) {
+            if (confirm('确定要解除与该忍村的同盟关系吗？')) {
+                const friends = JSON.parse(localStorage.getItem('friendLinks') || '[]');
+                friends.splice(index, 1);
+                localStorage.setItem('friendLinks', JSON.stringify(friends));
+                loadFriendLinks();
+            }
+        }
+
+        // 页面加载时显示友情链接
+        window.addEventListener('load', loadFriendLinks);
+    </script>
+</body>
+</html> 

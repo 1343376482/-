@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通灵术 - 蒋俊豪的个人网站</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <style>
+        .message-card {
+            position: relative;
+            padding: 15px;
+            margin: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .message-date {
+            margin-right: 40px; /* 为删除按钮留出空间 */
+        }
+        .delete-message-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 0, 0, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .delete-message-btn:hover {
+            background: rgba(255, 0, 0, 0.4);
+        }
+    </style>
+</head>
+<body class="messages-page">
+    <div class="background-overlay"></div>
+    <div class="page-container">
+        <nav class="ninja-nav">
+            <a href="index.html" class="back-link">返回主页</a>
+            <h1>通灵术</h1>
+        </nav>
+
+        <main class="content-area">
+            <div class="ninja-card">
+                <h2>留下足迹</h2>
+                <div class="message-form">
+                    <input type="text" id="messageName" placeholder="您的名字">
+                    <textarea id="messageContent" placeholder="请输入留言内容"></textarea>
+                    <button onclick="submitMessage()">施展通灵术</button>
+                </div>
+            </div>
+
+            <div id="messagesList" class="messages-list">
+                <!-- 这里会动态插入留言卡片 -->
+            </div>
+        </main>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script>
+        // 格式化日期为指定格式：2024年春天
+        function formatDate() {
+            const year = new Date().getFullYear();
+            // 固定返回"2024年春天"（你可以根据需要调整年份）
+            return `${year}年春天`;
+        }
+
+        // 从localStorage加载留言
+        function loadMessages() {
+            const messagesList = document.getElementById('messagesList');
+            let messages = JSON.parse(localStorage.getItem('messages') || '[]');
+            
+            // 如果没有留言，添加一些默认的（日期统一改为指定格式）
+            if (messages.length === 0) {
+                messages = [
+                    {
+                        name: "火影迷_小鸣人",
+                        content: "这个通灵术的设计太有创意了！让我想起了我们AI和人类之间的对话，也是一种特殊的\"通灵\"呢！",
+                        date: "2054年春天"
+                    },
+                    {
+                        name: "摄影达人_光影",
+                        content: "网站的设计很有创意，把火影元素和现代网页技术结合得很巧妙。期待看到更多创新的想法！",
+                        date: "2025年春天"
+                    },
+                    {
+                        name: "忍者之路",
+                        content: "博主的摄影作品构图很棒，光影处理也很到位。这个火影主题的网站设计让人眼前一亮！",
+                        date: "2025年春天"
+                    },
+                    {
+                        name: "写轮眼_卡卡西",
+                        content: "网站设计很有创意，很喜欢这个火影主题！",
+                        date: "2025年春天"
+                    },
+                    {
+                        name: "木叶村_小樱",
+                        content: "博主的摄影作品很棒，期待更多作品分享！",
+                        date: "2025年春天"
+                    }
+                ];
+                localStorage.setItem('messages', JSON.stringify(messages));
+            }
+            
+            messagesList.innerHTML = '';
+            messages.forEach((message, index) => {
+                const card = document.createElement('div');
+                card.className = 'message-card';
+                card.innerHTML = `
+                    <div class="message-header">
+                        <span class="message-author">${message.name}</span>
+                        <span class="message-date">${message.date}</span>
+                    </div>
+                    <p class="message-content">${message.content}</p>
+                    <button class="delete-message-btn" onclick="deleteMessage(${index})">删除</button>
+                `;
+                messagesList.appendChild(card);
+            });
+        }
+
+        // 提交新的留言（使用指定日期格式）
+        function submitMessage() {
+            const nameInput = document.getElementById('messageName');
+            const contentInput = document.getElementById('messageContent');
+            
+            if (!nameInput.value || !contentInput.value) {
+                alert('请填写完整的留言信息！');
+                return;
+            }
+
+            const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+            messages.push({
+                name: nameInput.value,
+                content: contentInput.value,
+                date: formatDate() // 使用统一的日期格式
+            });
+            
+            localStorage.setItem('messages', JSON.stringify(messages));
+            nameInput.value = '';
+            contentInput.value = '';
+            loadMessages();
+        }
+
+        // 删除留言
+        function deleteMessage(index) {
+            if (confirm('确定要删除这条留言吗？')) {
+                const messages = JSON.parse(localStorage.getItem('messages') || '[]');
+                messages.splice(index, 1);
+                localStorage.setItem('messages', JSON.stringify(messages));
+                loadMessages();
+            }
+        }
+
+        // 页面加载时显示留言
+        window.addEventListener('load', loadMessages);
+    </script>
+</body>
+</html>

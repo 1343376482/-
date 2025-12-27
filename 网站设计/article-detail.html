@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文章详情 - 蒋俊豪的个人网站</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/pages.css">
+</head>
+<body class="articles-page">
+    <div class="background-overlay"></div>
+    <div class="page-container">
+        <nav class="ninja-nav">
+            <a href="articles.html" class="back-link">返回文章列表</a>
+            <h1 id="articleTitle">文章标题</h1>
+        </nav>
+
+        <main class="content-area">
+            <article class="article-detail ninja-card">
+                <div class="article-meta">
+                    <span id="articleDate" class="article-date"></span>
+                    <div id="articleTags" class="article-tags"></div>
+                </div>
+                <div id="articleContent" class="article-content">
+                    <!-- 文章内容将通过JavaScript动态加载 -->
+                </div>
+                <div class="article-footer">
+                    <button onclick="shareArticle()" class="share-btn">分享文章</button>
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/articles.js"></script>
+</body>
+</html> 

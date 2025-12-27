@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蒋俊豪的个人网站</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .time-display {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-family: "Microsoft YaHei", sans-serif;
+            z-index: 1000;
+        }
+
+        .time-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .date-text, .time-text {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 1px;
+        }
+
+        .date-text {
+            font-size: 14px;
+        }
+
+        .time-text {
+            font-size: 18px;
+        }
+
+        @keyframes timeGlow {
+            0% { text-shadow: 0 0 5px rgba(var(--primary-color-rgb), 0.3); }
+            50% { text-shadow: 0 0 15px rgba(var(--primary-color-rgb), 0.5); }
+            100% { text-shadow: 0 0 5px rgba(var(--primary-color-rgb), 0.3); }
+        }
+
+        .time-display:hover .date-text,
+        .time-display:hover .time-text {
+            animation: timeGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="main-page">
+    <div class="background-overlay"></div>
+
+    <!-- 添加时间显示 -->
+    <div id="timeDisplay" class="time-display">
+        <div class="time-content">
+            <span id="currentDate" class="date-text">加载中...</span>
+            <span id="currentTime" class="time-text">加载中...</span>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <header>
+            <div class="logo-container">
+                <img src="images/ninja-logo.jpg" alt="Logo" class="site-logo">
+                <h1 class="site-title">蒋俊豪的个人网站</h1>
+            </div>
+        </header>
+
+        <main class="sections-grid">
+            <a href="home.html" class="section-card" data-type="home">
+                <div class="card-icon">🏠</div>
+                <div class="section-content">
+                    <h2>简介</h2>
+                    <p>个人简介与基本信息</p>
+                </div>
+                <div class="card-glow"></div>
+            </a>
+            <a href="articles.html" class="section-card" data-type="scroll">
+                <div class="card-icon">📜</div>
+                <div class="section-content">
+                    <h2>演义</h2>
+                    <p>每日文章</p>
+                </div>
+                <div class="card-glow"></div>
+            </a>
+            <a href="media.html" class="section-card" data-type="media">
+                <div class="card-icon">📸</div>
+                <div class="section-content">
+                    <h2>影像术</h2>
+                    <p>图片与视频展示</p>
+                </div>
+                <div class="card-glow"></div>
+            </a>
+            <a href="messages.html" class="section-card" data-type="summon">
+                <div class="card-icon">💬</div>
+                <div class="section-content">
+                    <h2>电话虫</h2>
+                    <p>访客留言板</p>
+                </div>
+                <div class="card-glow"></div>
+            </a>
+            <a href="friends.html" class="section-card" data-type="alliance">
+                <div class="card-icon">🤝</div>
+                <div class="section-content">
+                    <h2>结盟村</h2>
+                    <p>友情链接</p>
+                </div>
+                <div class="card-glow"></div>
+            </a>
+        </main>
+
+        <!-- 广告视频开始 -->
+        <div class="homepage-ad-video">
+            <video id="adVideo" src="media/ad.mp4" autoplay muted loop poster="images/ad-poster.jpg" style="width:100%;max-width:600px;border-radius:12px;box-shadow:0 4px 24px rgba(0,0,0,0.18);background:#000;" preload="none">
+                您的浏览器不支持视频播放。
+            </video>
+            <div class="ad-volume-control">
+                <label for="adVolume">🔊 音量：</label>
+                <input type="range" id="adVolume" min="0" max="1" step="0.01" value="0" style="vertical-align:middle;width:100px;">
+            </div>
+            <div class="ad-caption">广告：欢迎体验蒋俊豪推荐的优质产品！</div>
+        </div>
+        <script>
+        // 自定义广告音量调节
+        const adVideo = document.getElementById('adVideo');
+        const adVolume = document.getElementById('adVolume');
+        adVolume.addEventListener('input', function() {
+            adVideo.muted = false;
+            adVideo.volume = this.value;
+        });
+        </script>
+        <!-- 广告视频结束 -->
+    </div>
+
+    <script src="js/theme.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // 更新时间显示
+        function updateTime() {
+            const now = new Date();
+            
+            // 更新日期
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            document.getElementById('currentDate').textContent = `${year}-${month}-${day}`;
+            
+            // 更新时间
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('currentTime').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // 初始更新时间
+        updateTime();
+        // 每秒更新一次时间
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html> 
